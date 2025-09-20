@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+  <style>
+    /* Background sky */
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+      overflow: hidden;
+      color: white;
+    }
+
+    /* Stars */
+    .stars {
+      width: 2px;
+      height: 2px;
+      background: white;
+      position: absolute;
+      border-radius: 50%;
+      box-shadow: 
+        50px 100px white, 120px 200px white, 200px 150px white,
+        300px 80px white, 400px 220px white, 500px 100px white,
+        600px 150px white, 700px 200px white, 800px 90px white;
+    }
+
+    /* Asteroids */
+    .asteroid {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f39c12;
+      box-shadow: 0 0 15px #f39c12, 0 0 30px #e67e22;
+      animation: move 10s linear infinite;
+    }
+
+    @keyframes move {
+      from { transform: translateX(-200px) translateY(0); }
+      to { transform: translateX(100vw) translateY(200px); }
+    }
+
+    .container {
+      background: rgba(0, 0, 0, 0.6);
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      width: 350px;
+      backdrop-filter: blur(6px);
+    }
+
+    .container h1 {
+      margin-bottom: 20px;
+      font-size: 24px;
+      color: #f1c40f;
+    }
+
+    input {
+      padding: 10px;
+      width: 70%;
+      border: none;
+      border-radius: 8px;
+      outline: none;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      margin-left: 5px;
+      background: #3498db;
+      color: white;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #2980b9;
+    }
+
+    .result {
+      margin-top: 20px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="asteroid"></div>
+  <div class="container">
+    <h1>🌌 Weather App</h1>
+    <input type="text" id="cityInput" placeholder="Enter city name">
+    <button onclick="getWeather()">Check</button>
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    async function getWeather() {
+      const city = document.getElementById('cityInput').value;
+      const resultDiv = document.getElementById('result');
+
+      if (!city) {
+        resultDiv.innerHTML = "⚠️ Please enter a city.";
+        return;
+      }
+
+      try {
+        const apiKey = "61e62214220a4b5488d155800252009"; // ✅ Your API Key
+        const url = `http://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${city}&aqi=no`;
+
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("City not found!");
+
+        const data = await response.json();
+        const temp = data.current.temp_c;
+        const condition = data.current.condition.text;
+        const icon = data.current.condition.icon;
+
+        resultDiv.innerHTML = `
+          <p><strong>${data.location.name}, ${data.location.country}</strong></p>
+          <p>🌡 Temperature: ${temp}°C</p>
+          <p>☁ Condition: ${condition}</p>
+          <img src="${icon}" alt="Weather Icon">
+        `;
+      } catch (error) {
+        resultDiv.innerHTML = "❌ Error fetching weather data!";
+      }
+    }
+  </script>
+</body>
+</html>
